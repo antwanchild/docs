@@ -53,7 +53,11 @@ def test_mobile_navigation(page, site_urls, site, target):
     """Mobile navigation."""
     page.set_viewport_size({"width": 390, "height": 844})
     visit(page, site_urls[site])
-    page.locator('.md-header label[for="__drawer"]').click()
+    # Zensical replaces the server-rendered label with an accessible button.
+    drawer = page.locator('.md-header button[data-md-component="drawer"]')
+    drawer.click()
+    expect(drawer).to_have_attribute("aria-expanded", "true")
+    expect(page.locator(".md-sidebar--primary")).to_be_visible()
     if site == "wiki":
         page.locator(".md-sidebar--primary label.md-nav__link").filter(
             has_text=re.compile(r"^\s*Resources\s*$"),
