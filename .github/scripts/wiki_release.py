@@ -92,17 +92,18 @@ def automatic_release(text, tags, today):
     return updated, release_notes(updated, tags)
 
 
-def plan_release(text, fragments, tags, today, site, force=False):
-    """Plan one site release and list only the fragments consumed by it."""
-    if site == "wiki":
-        prepared = release_notes(text, tags)
-        if prepared:
-            return text, prepared, []
-        merged = merge_fragments(text, fragments)
-        updated, result = automatic_release(merged, tags, today)
-        return updated, result, list(fragments) if result else []
-    if site != "blog":
-        raise ValueError(f"Unknown site: {site}")
+def plan_wiki_release(text, fragments, tags, today):
+    """Plan the next wiki release, retaining fragments when retrying an archive."""
+    prepared = release_notes(text, tags)
+    if prepared:
+        return text, prepared, []
+    merged = merge_fragments(text, fragments)
+    updated, result = automatic_release(merged, tags, today)
+    return updated, result, list(fragments) if result else []
+
+
+def plan_blog_release(text, fragments, tags, today, force=False):
+    """Plan one monthly blog release and list the fragments it consumes."""
     tag = f"blog-{today:%Y.%m}"
     if tag in tags:
         return text, None, []
@@ -142,9 +143,14 @@ def main():
     tags = subprocess.check_output(['git', 'tag', '--list'], text=True).splitlines()
     if args.command == 'plan':
         fragments = read_fragments(Path(args.site) / 'changelog.d')
-        updated, result, consumed = plan_release(
-            text, fragments, tags, date.today(), args.site, args.force
-        )
+        if args.site == 'wiki':
+            updated, result, consumed = plan_wiki_release(
+                text, fragments, tags, date.today()
+            )
+        else:
+            updated, result, consumed = plan_blog_release(
+                text, fragments, tags, date.today(), force=args.force
+            )
         if result:
             path.write_text(updated, encoding='utf-8')
             Path('consumed-fragments.txt').write_text(
