@@ -11,7 +11,7 @@
 
 ## Checklist
 
-- [ ] Relevant wiki/blog `Unreleased` changelog entries updated for notable changes
+- [ ] Added a fragment in `wiki/changelog.d/` and/or `blog/changelog.d/` for notable changes, or explained why none is needed
 - [ ] Markdownlint passes locally
 - [ ] Links are valid
 - [ ] No secrets or credentials included

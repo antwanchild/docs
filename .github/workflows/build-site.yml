@@ -44,7 +44,7 @@ on:
         type: string
         required: true
       force_release:
-        description: 'Fail if the current monthly changelog section is missing or empty'
+        description: 'Fail if the current monthly release has no curated notes'
         type: boolean
         required: false
         default: false
@@ -157,63 +157,18 @@ jobs:
         id: release-check
         env:
           PROJECT_DIR: ${{ inputs.project_dir }}
-          TAG_PREFIX: ${{ inputs.tag_prefix }}
           FORCE_RELEASE: ${{ inputs.force_release }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "$PROJECT_DIR" = "wiki" ]; then
-            # A newer main revision has its own queued build; let it release instead.
-            MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
-            if [ "$GITHUB_REF" != "refs/heads/main" ] || [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then
-              echo "should_release=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            python3 .github/scripts/wiki_release.py auto >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          RELEASE_TAG="${TAG_PREFIX}$(date +%Y.%m)"
-          if git show-ref --verify --quiet "refs/tags/${RELEASE_TAG}"; then
-            echo "Release tag ${RELEASE_TAG} already exists — skipping release"
+          if [ "$GITHUB_REF" != "refs/heads/main" ] ||
+             ! bash .github/scripts/archive_site_release.sh check "$PROJECT_DIR" "$GITHUB_SHA"; then
             echo "should_release=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-
-          export RELEASE_TAG
-          python3 - <<'PYTHON'
-          import datetime
-          import os
-          from pathlib import Path
-          import re
-
-          changelog = Path(os.environ["PROJECT_DIR"]) / "CHANGELOG.md"
-          tag = os.environ["RELEASE_TAG"]
-          text = changelog.read_text(encoding="utf-8")
-          sections = list(re.finditer(r"^## +(.+)$", text, re.MULTILINE))
-          notes = ""
-          matches = 0
-          for index, section in enumerate(sections):
-              if not section.group(1).startswith(f"[{tag}]"):
-                  continue
-              matches += 1
-              heading = re.fullmatch(r"\[" + re.escape(tag) + r"\] - (\d{4}-\d{2}-\d{2})", section.group(1))
-              if heading is None:
-                  raise SystemExit(f"Expected ## [{tag}] - YYYY-MM-DD")
-              datetime.date.fromisoformat(heading.group(1))
-              end = sections[index + 1].start() if index + 1 < len(sections) else len(text)
-              notes = text[section.end():end].strip()
-          if matches > 1:
-              raise SystemExit(f"Duplicate changelog sections for {tag}")
-          has_entries = bool(re.search(r"^- +\S", notes, re.MULTILINE))
-          if not has_entries and os.environ["FORCE_RELEASE"] == "true":
-              raise SystemExit(f"Add a nonempty dated section for {tag} in {changelog}")
-          if has_entries:
-              Path("release-notes.md").write_text(notes + "\n", encoding="utf-8")
-          else:
-              print(f"No curated notes for {tag} — skipping release")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"should_release={str(has_entries).lower()}\n")
-              output.write(f"tag={tag}\n")
-          PYTHON
+          args=(plan --site "$PROJECT_DIR")
+          if [ "$FORCE_RELEASE" = "true" ]; then
+            args+=(--force)
+          fi
+          python3 .github/scripts/wiki_release.py "${args[@]}" >> "$GITHUB_OUTPUT"
 
       - name: Stage release notes and changelog
         if: steps.release-check.outputs.should_release == 'true'
@@ -222,9 +177,8 @@ jobs:
         run: |
           mkdir release-plan
           mv release-notes.md release-plan/
-          if [ "$PROJECT_DIR" = "wiki" ]; then
-            cp wiki/CHANGELOG.md release-plan/wiki-changelog.md
-          fi
+          cp "$PROJECT_DIR/CHANGELOG.md" release-plan/changelog.md
+          mv consumed-fragments.txt release-plan/
 
       - name: Upload release plan
         if: steps.release-check.outputs.should_release == 'true'
@@ -387,7 +341,7 @@ jobs:
   # ---------------------------------------------------------------
   # Automatically prepare wiki notes; publish the current dated blog month.
   # Uses monthly tags (PREFIX-YYYY.MM) and a rolling yearly tag (PREFIX-YYYY).
-  # Wiki Unreleased entries are archived after a successful image build.
+  # Pending entries and consumed fragments are archived after a successful build.
   # Wiki supports multiple releases per month; existing tags are skipped.
   # ---------------------------------------------------------------
   version:
@@ -430,12 +384,9 @@ jobs:
           RELEASE_TAG: ${{ needs.plan-release.outputs.tag }}
           PROJECT_DIR: ${{ inputs.project_dir }}
         run: |
-          if [ "$PROJECT_DIR" = "wiki" ]; then
-            MAIN_SHA="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
-            if [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then
-              echo "Main advanced while building. Its queued build will prepare the release."
-              exit 1
-            fi
+          if ! bash .github/scripts/archive_site_release.sh check "$PROJECT_DIR" "$GITHUB_SHA"; then
+            echo "Main advanced while building. Retry from main." >&2
+            exit 1
           fi
           docker pull "$IMAGE:$BUILD_TAG"
           REVISION="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE:$BUILD_TAG")"
@@ -464,25 +415,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          if [ "$PROJECT_DIR" = "wiki" ]; then
-            cp release-plan/wiki-changelog.md wiki/CHANGELOG.md
-          fi
-          if ! git diff --quiet -- wiki/CHANGELOG.md; then
-            git add wiki/CHANGELOG.md
-            git commit -m "docs: archive ${RELEASE_TAG} changelog"
-            # Fast-forward only: never overwrite a concurrent change to main.
-            # If main advanced, its queued build will prepare the release instead.
-            if ! git push origin HEAD:refs/heads/main; then
-              echo 'Main advanced or disallows bot commits; release was not published.' >&2
-              exit 1
-            fi
-          fi
+          bash .github/scripts/archive_site_release.sh archive "$PROJECT_DIR" "$GITHUB_SHA"
 
           # The release describes the revision whose image passed all build checks.
           git tag "$RELEASE_TAG" "$GITHUB_SHA"
           git push origin "$RELEASE_TAG"
 
-          git tag -f "$YEARLY_TAG"
+          git tag -f "$YEARLY_TAG" "$GITHUB_SHA"
           git push origin "$YEARLY_TAG" --force
 
           RELEASE_NOTES="$(cat release-plan/release-notes.md)"

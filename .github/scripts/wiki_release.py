@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from changelog_fragments import merge_fragments, read_fragments
+
 
 def sections(text):
     """Return level-two headings and their bodies, excluding link definitions."""
@@ -35,11 +37,15 @@ def next_tag(tags, text, today):
 
 def prepare(text, tags, today):
     """Move pending entries to a new dated release, retaining empty Unreleased."""
+    return prepare_tag(text, next_tag(tags, text, today), today)
+
+
+def prepare_tag(text, tag, today):
+    """Archive pending entries for an explicitly selected site version."""
     pending = [item for item in sections(text) if item[0] == '[Unreleased]']
     if len(pending) != 1 or not has_entries(pending[0][1]):
         raise ValueError('Expected one nonempty Unreleased section')
     _, body, start, end = pending[0]
-    tag = next_tag(tags, text, today)
     # Existing reference links live after the final section and must be preserved.
     tail = text[end:]
     if end == len(text):
@@ -86,14 +92,72 @@ def automatic_release(text, tags, today):
     return updated, release_notes(updated, tags)
 
 
+def plan_release(text, fragments, tags, today, site, force=False):
+    """Plan one site release and list only the fragments consumed by it."""
+    if site == "wiki":
+        prepared = release_notes(text, tags)
+        if prepared:
+            return text, prepared, []
+        merged = merge_fragments(text, fragments)
+        updated, result = automatic_release(merged, tags, today)
+        return updated, result, list(fragments) if result else []
+    if site != "blog":
+        raise ValueError(f"Unknown site: {site}")
+    tag = f"blog-{today:%Y.%m}"
+    if tag in tags:
+        return text, None, []
+    # Retry an already prepared monthly release before consuming new notes.
+    dated = [item for item in sections(text) if item[0].startswith(f"[{tag}]")]
+    if dated:
+        if len(dated) != 1:
+            raise ValueError(f"Duplicate release section for {tag}")
+        heading, body, _, _ = dated[0]
+        match = re.fullmatch(re.escape(f"[{tag}]") + r" - (\d{4}-\d{2}-\d{2})", heading)
+        if not match or not has_entries(body):
+            raise ValueError(f"Invalid or empty release section for {tag}")
+        date.fromisoformat(match[1])
+        return text, (tag, body), []
+    merged = merge_fragments(text, fragments)
+    pending = [item for item in sections(merged) if item[0] == "[Unreleased]"]
+    if len(pending) != 1:
+        raise ValueError("Expected exactly one Unreleased section")
+    if not has_entries(pending[0][1]):
+        if force:
+            raise ValueError(f"Add curated notes for {tag}")
+        return text, None, []
+    _, updated = prepare_tag(merged, tag, today)
+    notes = next(item[1] for item in sections(updated) if item[0].startswith(f"[{tag}]"))
+    return updated, (tag, notes), list(fragments)
+
+
 def main():
     """Run from the repository root."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('prepare', 'notes', 'auto'))
+    parser.add_argument('command', choices=('prepare', 'notes', 'auto', 'plan'))
+    parser.add_argument('--site', choices=('wiki', 'blog'), default='wiki')
+    parser.add_argument('--force', action='store_true')
     args = parser.parse_args()
-    path = Path('wiki/CHANGELOG.md')
+    path = Path(args.site) / 'CHANGELOG.md'
     text = path.read_text(encoding='utf-8')
     tags = subprocess.check_output(['git', 'tag', '--list'], text=True).splitlines()
+    if args.command == 'plan':
+        fragments = read_fragments(Path(args.site) / 'changelog.d')
+        updated, result, consumed = plan_release(
+            text, fragments, tags, date.today(), args.site, args.force
+        )
+        if result:
+            path.write_text(updated, encoding='utf-8')
+            Path('consumed-fragments.txt').write_text(
+                ''.join(name + '\n' for name in consumed), encoding='utf-8'
+            )
+            Path('release-notes.md').write_text(result[1] + '\n', encoding='utf-8')
+            print('should_release=true')
+            print(f'tag={result[0]}')
+        else:
+            print('should_release=false')
+        return
+    if args.site != 'wiki':
+        parser.error('Use plan for blog release preparation')
     if args.command == 'prepare':
         tag, updated = prepare(text, tags, date.today())
         path.write_text(updated, encoding='utf-8')

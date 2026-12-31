@@ -70,6 +70,10 @@ jobs:
             requirements.shared.txt
       - name: Install test dependencies
         run: uv pip install -r requirements.test.txt
+      - name: Validate changelog fragments and release planning
+        run: |
+          python .github/scripts/changelog_fragments.py
+          python -m unittest discover -s .github/scripts
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Run macro and browser tests

@@ -13,6 +13,8 @@ on:
       - 'mkdocs_env.py'
       - 'nginx-wiki.conf'
       - '.github/workflows/build-site.yml'
+      - '.github/scripts/changelog_fragments.py'
+      - '.github/scripts/archive_site_release.sh'
       - '.github/actions/discord-result/**'
       - '.github/workflows/wiki.yml'
       - '.github/scripts/wiki_release.py'
