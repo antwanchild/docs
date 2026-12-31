@@ -41,31 +41,41 @@ Pushing to `main` triggers the workflow for whichever site was changed (`wiki/**
 ## Changelogs and releases
 
 The [wiki changelog](wiki/CHANGELOG.md) and [blog changelog](blog/CHANGELOG.md)
-contain curated, reader-facing descriptions of notable changes. Update the
-appropriate `Unreleased` section alongside each meaningful change. Use `Added`,
-`Changed`, `Fixed`, `Removed`, `Deprecated`, or `Security` as needed; omit empty
-categories and minor typo corrections. Record shared changes in both changelogs
-when they affect both sites.
+contain curated, reader-facing descriptions of notable changes. Add a unique
+Markdown fragment to `wiki/changelog.d/` and/or `blog/changelog.d/` in the PR,
+rather than editing published history or reserving a version. Shared changes
+that affect both sites need a fragment in each directory. Minor typo corrections,
+routine dependency updates and internal-only changes may omit fragments.
 
-Wiki releases are automatic. Merge notable changes with entries under
-`wiki/CHANGELOG.md` → `Unreleased`. After the wiki image build and checks succeed
-on the latest `main` revision, CI chooses the next version (`wiki-2026.11`, then
-`wiki-2026.11.1`, `.2`, and so on), archives those entries in a dated changelog
-section, and publishes the tag and GitHub release notes. No release PR or manual
-approval is needed. An empty `Unreleased` section produces no new release.
+Use descriptive filenames (letters, digits, dots, underscores and hyphens),
+such as `fix-navigation.md`. Each nonempty category must contain single-line
+bullets. Categories are Added, Changed, Deprecated, Removed, Fixed, Security
+and Docs. For example:
 
-CI commits only the changelog archive to `main`; repository rules must allow
-`github-actions[bot]` to push that commit. The push uses `GITHUB_TOKEN`, so the
-archive commit does not trigger another push build. A concurrent update to main
-is never overwritten: the newer revision's build handles the pending release.
-The version tag points at the revision whose image passed the build checks.
-**Actions → Release Wiki** remains available to retry the build manually.
+```markdown
+### Fixed
 
-The blog retains one release per month. Move pending entries into a heading such
-as `## [blog-2026.11] - 2026-11-24`, leaving an empty `Unreleased` section above it.
-A successful blog build publishes that month's section if its tag does not
-already exist. The blog's manual `force_release` input requires nonempty curated
-notes; it cannot bypass an existing tag. Posts still publish with ordinary builds.
+- Restore the site navigation on mobile.
+```
+
+Run `python .github/scripts/changelog_fragments.py` to validate both directories.
+The existing Unreleased notes are included with fragments, retaining history.
+
+Wiki releases remain automatic: after successful build checks, CI archives
+pending notes and deletes consumed fragments, chooses the next available monthly
+version (including .1, .2, etc.), and publishes the matching tag and release notes.
+
+The blog retains one release per month. The first eligible successful build of
+the month automatically prepares and archives pending fragments and existing
+Unreleased notes. After the month's tag exists, subsequent notes remain pending
+for the next monthly release. Manual force_release requires nonempty notes and
+cannot bypass an existing tag. Posts still publish with ordinary builds.
+
+CI commits only the site's changelog archive and consumed fragment deletions
+to main using GITHUB_TOKEN, as before; no new bot permissions are needed.
+Concurrent archives from the other site are preserved; other source changes
+are never overwritten. The version tag still points at the image's tested
+source revision. Use Actions → Release Wiki or Blog to retry from main.
 
 The changelogs summarize monthly releases from Git history and GitHub release
 records. Earlier daily and test releases remain in GitHub Releases.
