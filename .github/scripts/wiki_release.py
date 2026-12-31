@@ -131,6 +131,29 @@ def plan_blog_release(text, fragments, tags, today, force=False):
     return updated, (tag, notes), list(fragments)
 
 
+def write_release_plan(text, path, tags, site, force):
+    """Write the selected archive plan and its workflow outputs."""
+    fragments = read_fragments(Path(site) / 'changelog.d')
+    if site == 'wiki':
+        updated, result, consumed = plan_wiki_release(
+            text, fragments, tags, date.today()
+        )
+    else:
+        updated, result, consumed = plan_blog_release(
+            text, fragments, tags, date.today(), force=force
+        )
+    if result:
+        path.write_text(updated, encoding='utf-8')
+        Path('consumed-fragments.txt').write_text(
+            ''.join(name + '\n' for name in consumed), encoding='utf-8'
+        )
+        Path('release-notes.md').write_text(result[1] + '\n', encoding='utf-8')
+        print('should_release=true')
+        print(f'tag={result[0]}')
+    else:
+        print('should_release=false')
+
+
 def main():
     """Run from the repository root."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -142,25 +165,7 @@ def main():
     text = path.read_text(encoding='utf-8')
     tags = subprocess.check_output(['git', 'tag', '--list'], text=True).splitlines()
     if args.command == 'plan':
-        fragments = read_fragments(Path(args.site) / 'changelog.d')
-        if args.site == 'wiki':
-            updated, result, consumed = plan_wiki_release(
-                text, fragments, tags, date.today()
-            )
-        else:
-            updated, result, consumed = plan_blog_release(
-                text, fragments, tags, date.today(), force=args.force
-            )
-        if result:
-            path.write_text(updated, encoding='utf-8')
-            Path('consumed-fragments.txt').write_text(
-                ''.join(name + '\n' for name in consumed), encoding='utf-8'
-            )
-            Path('release-notes.md').write_text(result[1] + '\n', encoding='utf-8')
-            print('should_release=true')
-            print(f'tag={result[0]}')
-        else:
-            print('should_release=false')
+        write_release_plan(text, path, tags, args.site, args.force)
         return
     if args.site != 'wiki':
         parser.error('Use plan for blog release preparation')
