@@ -10,6 +10,8 @@ and test releases remain in [GitHub Releases](https://github.com/antwanchild/doc
 
 ## [Unreleased]
 
+## [blog-2026.12] - 2026-12-31
+
 ### Added
 
 - Add a dedicated changelog with curated release notes for the blog.
@@ -23,6 +25,7 @@ and test releases remain in [GitHub Releases](https://github.com/antwanchild/doc
   published sites, including reporting when Anubis blocks verification.
 - Recover missed site builds and standardize Discord build and release alerts.
 - Publish monthly GitHub release notes from curated changelog sections.
+- Collect curated release notes in separate files to avoid changelog merge conflicts.
 
 ## [blog-2026.10] - 2026-10-27
 
@@ -83,3 +86,5 @@ and test releases remain in [GitHub Releases](https://github.com/antwanchild/doc
 [blog-2026.07]: https://github.com/antwanchild/docs/releases/tag/blog-2026.07
 [blog-2026.04]: https://github.com/antwanchild/docs/releases/tag/blog-2026.04
 [blog-2026.03]: https://github.com/antwanchild/docs/releases/tag/blog-2026.03
+
+[blog-2026.12]: https://github.com/antwanchild/docs/releases/tag/blog-2026.12
