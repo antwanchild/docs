@@ -1,6 +1,9 @@
 """Regression checks for wiki release preparation and publication."""
 
 from datetime import date
+from pathlib import Path
+import re
+import subprocess
 import unittest
 
 from wiki_release import automatic_release, next_tag, prepare, release_notes
@@ -11,6 +14,20 @@ class WikiReleaseTests(unittest.TestCase):
 
     today = date(2026, 11, 24)
     pending = '# Changelog\n\n## [Unreleased]\n\n### Fixed\n\n- Correct links.\n'
+
+    def test_workflow_finds_monthly_wiki_tags(self):
+        """Match real release tags with the workflow's grep pattern."""
+        workflow = (Path(__file__).resolve().parents[1] / 'workflows' /
+                    'build-site.yml').read_text(encoding='utf-8')
+        pattern = re.search(r"grep -E '(\^wiki-[^']+)'", workflow)
+        self.assertIsNotNone(pattern)
+        tags = ['wiki-2026.02.25.15', 'blog-2026.12', 'wiki-2026.11',
+                'wiki-2026.11.1', 'wiki-2026.12']
+        result = subprocess.run(
+            ['grep', '-E', pattern[1]], input='\n'.join(tags) + '\n',
+            text=True, capture_output=True, check=True,
+        )
+        self.assertEqual(result.stdout.splitlines(), tags[2:])
 
     def test_version_sequence(self):
         """Use numeric suffix ordering and ignore other sites and months."""
