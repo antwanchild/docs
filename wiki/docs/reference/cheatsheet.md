@@ -16,13 +16,13 @@ hide:
 |------------------|----------------------------------------------------|
 |Standard update   |`./update-all.sh`                                   |
 |Update + sync env |`./update-all.sh --sync-env`                        |
-|Full update + docs|`./update-all.sh --sync-env --docs`                 |
+|Full update + wiki|`./update-all.sh --sync-env --wiki`               |
 |Full update + blog|`./update-all.sh --sync-env --blog`                 |
 |Full update + both|`./update-all.sh --sync-env --all`                  |
-|Rebuild docs      |`cd docker/6-utilities && docker compose restart docs`|
+|Refresh docs      |`cd 6-utilities && docker compose pull wiki blog && docker compose up -d wiki blog`|
 
-!!! info "Sync Docs without .env"
-    If you want to just update the "docs" without .env file, then remove the `--sync-env` from your command
+!!! info "Refresh only the documentation sites"
+    Use the **Refresh docs** command above to pull and recreate Wiki and Blog without syncing stack `.env` files or updating other stacks.
 
 -----
 
@@ -98,7 +98,7 @@ hide:
 |CrowdSec bans   |`docker exec crowdsec cscli decisions list`                                               |
 |Unban IP        |`docker exec crowdsec cscli decisions delete --ip <ip>`                                   |
 |Ban IP          |`docker exec crowdsec cscli decisions add --ip <ip>`                                      |
-|Authentik backup|`cd docker/2-security && docker compose exec authentik-db pg_dump -U authentik > backup.sql`|
+|Authentik backup|`cd 2-security && docker compose exec -T postgresql sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backup.sql`|
 
 -----
 
@@ -106,7 +106,7 @@ hide:
 
 |Task              |Steps                                                                                                                                                                         |
 |------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|Force cert renewal|1. `cd docker/1-networking` <br> 2. `docker compose stop traefik` <br> 3. `rm acme.json` <br> 4. `touch acme.json && chmod 600 acme.json` <br> 5. `docker compose up -d traefik`|
+|Check certificate errors|`cd 1-networking && docker compose logs traefik`|
 |View routes       |Visit [Traefik Dashboard]({{ service_url("traefik") }}) → HTTP → Routers                                                                                                      |
 
 -----
@@ -116,8 +116,8 @@ hide:
 |Task                      |Command/Location                                                           |
 |--------------------------|---------------------------------------------------------------------------|
 |Plex scan                 |Settings → Manage → Libraries → Scan                                       |
-|Restart *arr apps         |`cd docker/4-media-download && docker compose restart sonarr radarr prowlarr`|
-|Kometa run                |`cd docker/5-media-server && docker compose run --rm kometa`                 |
+|Restart *arr apps         |`cd 4-media-download && docker compose restart sonarr radarr prowlarr`|
+|Kometa run                |`cd 7-media-tools && docker compose run --rm kometa`                 |
 |Clear Radarr/Sonarr failed|History → Select → Remove                                                  |
 
 -----

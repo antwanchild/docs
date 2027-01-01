@@ -140,9 +140,8 @@ docker exec <container1> nslookup <container2>
     ```
     ```bash
     # Or recreate containers
-    cd docker/[stack]
-    docker compose down
-    docker compose up -d
+    cd 3-monitoring  # Replace with the numbered stack you are troubleshooting
+    docker compose up -d --force-recreate
     ```
 
 === "Port Already in Use"
@@ -168,33 +167,20 @@ docker exec <container1> nslookup <container2>
 
 ```bash
 # Check Traefik logs
-docker logs traefik | grep -i acme
+docker logs traefik | grep -Ei 'tls|certificate|acme'
 
-# View stored certs
-docker exec traefik ls -la /letsencrypt/
+# Review the configured TLS source in 1-networking/traefik/traefik.yml
 ```
 
 **Solutions:**
 
-=== "Force Renewal"
+=== "Review Certificate Configuration"
     ```bash
-    cd docker/1-networking
-    docker compose stop traefik
-
-    # Backup
-    cp acme.json acme.json.backup
-
-    # Reset
-    rm acme.json
-    touch acme.json
-    chmod 600 acme.json
-
-    # Restart
-    docker compose up -d traefik
-
-    # Watch logs
-    docker logs -f traefik
+    cd 1-networking
+    docker compose logs traefik
     ```
+
+    Check the active Traefik TLS configuration and Cloudflare settings before changing certificate storage. The current Compose file does not mount an `acme.json` file.
 
 === "DNS Not Propagated"
     ```bash
@@ -215,7 +201,7 @@ docker exec traefik ls -la /letsencrypt/
 
 ```bash
 # Check Authentik logs
-docker logs authentik | grep -i error
+docker logs authentik_server | grep -i error
 
 # Verify time sync
 timedatectl
@@ -246,8 +232,8 @@ timedatectl
     ```
     ```bash
     # Restart Authentik
-    cd docker/security
-    docker compose restart authentik
+    cd 2-security
+    docker compose restart authentik_server
     ```
 
 -----
@@ -345,10 +331,10 @@ du -h /var/lib/docker | sort -rh | head -20
 docker ps | grep postgres
 
 # Check DB logs
-docker logs authentik-db
+docker logs authentik_postgresql
 
 # Test connection
-docker exec authentik-db pg_isready -U authentik
+docker exec authentik_postgresql sh -c 'pg_isready -U "$POSTGRES_USER"'
 ```
 
 **Solutions:**
@@ -356,15 +342,15 @@ docker exec authentik-db pg_isready -U authentik
 === "DB Not Responding"
     ```bash
     # Restart DB (will cause brief outage)
-    cd docker/2-security
-    docker compose restart authentik-db
+    cd 2-security
+    docker compose restart postgresql
     ```
     ```bash
     # Wait 30 seconds
     sleep 30
 
     # Restart app
-    docker compose restart authentik
+    docker compose restart authentik_server
     ```
 
 === "Connection Refused"
@@ -400,7 +386,7 @@ docker logs cloudflared
 === "Tunnel Not Connected"
     ```bash
     # Restart tunnel
-    cd docker/1-networking
+    cd 1-networking
     docker compose restart cloudflared
     ```
     ```

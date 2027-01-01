@@ -203,15 +203,17 @@ Tailscale creates encrypted peer-to-peer connections:
 
 **Authentik database care:**
 
+Run these commands from the `2-security/` stack directory:
+
 ```bash
 # Check database size
-docker exec authentik-db psql -U authentik -c "SELECT pg_size_pretty(pg_database_size('authentik'));"
+docker compose exec -T postgresql sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "SELECT pg_size_pretty(pg_database_size(current_database()));"'
 
 # Vacuum and analyze
-docker exec authentik-db psql -U authentik -c "VACUUM ANALYZE;"
+docker compose exec -T postgresql sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "VACUUM ANALYZE;"'
 
-# Check for bloat
-docker exec authentik-db psql -U authentik -c "SELECT schemaname, tablename, pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) FROM pg_tables ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC LIMIT 10;"
+# List tables and their sizes
+docker compose exec -T postgresql sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "\\dt+"'
 ```
 
 ### Backup Strategy
@@ -468,10 +470,10 @@ docker ps -q | xargs -n 1 docker inspect --format '{{.Name}} {{range.NetworkSett
 {% endraw %}
 ```
 
-**Cleanup old images but keep latest:**
+**Remove dangling images:**
 
 ```bash
-docker images | grep -v "latest" | awk '{print $3}' | xargs docker rmi
+docker image prune
 ```
 
 ### Debugging Techniques
