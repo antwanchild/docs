@@ -100,6 +100,9 @@ Each stack has a root `docker-compose.yml` and service-specific Compose fragment
 | **[Services](services.md)** | Service inventory and purpose |
 | **[Networking](networking.md)** | Network architecture and topology |
 | **[Stacks](stacks.md)** | Docker Compose stack details |
+| **[Backup and Restore](backup-and-restore.md)** | Recovery checklist and pending backup setup |
+| **[Updates and Rollback](updates-and-rollback.md)** | Update, verification, and image rollback steps |
+| **[New Service Checklist](new-service-checklist.md)** | Steps for adding a service |
 | **[Quick Commands](../reference/quick-commands.md)** | Useful commands reference |
 | **[Troubleshooting](../reference/troubleshooting.md)** | Common issues and fixes |
 
