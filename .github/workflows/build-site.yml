@@ -242,7 +242,17 @@ jobs:
           IMAGE_VERSION_YEAR_MONTH="$(echo "$IMAGE_VERSION" | cut -d. -f1-2)"
           IMAGE_VERSION_YEAR="$(echo "$IMAGE_VERSION" | cut -d. -f1)"
 
-          IMAGE_LABEL="${RELEASE_VERSION:-${TAG_PREFIX}${IMAGE_VERSION}}"
+          IMAGE_LABEL="$RELEASE_VERSION"
+          if [ -z "$IMAGE_LABEL" ]; then
+            if [ "$TAG_PREFIX" = 'wiki-' ]; then
+              LATEST_RELEASE="$(git tag --list 'wiki-*' |
+                grep -E '^wiki-[0-9]{4}\\.[0-9]{2}(\\.[1-9][0-9]*)?$' |
+                sort -V | tail -1 || true)"
+              IMAGE_LABEL="${LATEST_RELEASE:-wiki-unreleased}"
+            else
+              IMAGE_LABEL="${TAG_PREFIX}${IMAGE_VERSION}"
+            fi
+          fi
 
           {
             echo "version=${IMAGE_VERSION}"

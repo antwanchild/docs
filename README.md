@@ -84,16 +84,17 @@ records. Earlier daily and test releases remain in GitHub Releases.
 
 | Where | Routine build | Build that publishes a release |
 | --- | --- | --- |
-| Discord build alert | Prefixed date, such as `wiki-2026.12.31` or `blog-2026.12.31` | New release tag, such as `wiki-2026.11.1` or `blog-2026.11` |
-| Dockwatch image version (OCI label) | Prefixed date, such as `wiki-2026.12.31` or `blog-2026.12.31` | New release tag, such as `wiki-2026.11.1` or `blog-2026.11` |
+| Discord build alert | Latest Wiki release, such as `wiki-2026.12`, or a prefixed Blog date, such as `blog-2027.01.01` | New release tag, such as `wiki-2027.01` or `blog-2027.01` |
+| Dockwatch image version (OCI label) | Latest Wiki release, such as `wiki-2026.12`, or a prefixed Blog date, such as `blog-2027.01.01` | New release tag, such as `wiki-2027.01` or `blog-2027.01` |
 | GitHub Releases | No new release entry | Wiki starts at `wiki-YYYY.MM` and adds `.1`, `.2`, and so on for subsequent releases that month. Blog uses `blog-YYYY.MM` once per month. |
 
 The Dockwatch row describes the version stored in the image's
 `org.opencontainers.image.version` label. The running container gets the new
 label when it is recreated with the new image.
-Date-based version labels and image tags can be reused across builds. The
-`sha-<short-commit>` image tag identifies the source commit when you need to
-look up a specific build.
+Before the first Wiki release, routine builds show `wiki-unreleased`. Wiki
+version labels can be shared by several builds; Blog date labels and date-based
+image tags can also be reused. The `sha-<short-commit>` image tag identifies
+the source commit when you need to look up a specific build.
 
 ## Deploying published images
 
