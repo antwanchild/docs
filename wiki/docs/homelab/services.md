@@ -62,7 +62,7 @@ The media-server stack contains Plex and Ether. Supporting media tools have thei
 | Service / tool | Purpose | Access |
 | --- | --- | --- |
 | **Plex** | Media server | <{{ service_url("plex") }}> |
-| **Ether** | Media service | Internal / host port |
+| **Ether** | Media service | <{{ service_url("ether") }}> |
 
 ## :material-image-multiple: Media Tools
 
@@ -84,13 +84,14 @@ The media-tools stack contains supporting metadata, artwork, inspection, and opt
 
 | Service | Purpose | Access |
 | --- | --- | --- |
-| **Code Server** | Browser-based development environment | Routed, with authentication |
-| **Coordinator** | Personal coordination/automation service | Internal or routed as configured |
-| **Cutco Vault** | Cutco collection/catalog application | Web UI |
+| **Code Server** | Browser-based development environment | <{{ service_url("code-server") }}> |
+| **Coordinator** | Personal coordination/automation service | <{{ service_url("coordinator") }}> |
+| **Cutco Vault** | Cutco collection/catalog application | <{{ service_url("cutco") }}> |
 | **Discord Cleanup** | Scheduled Discord cleanup bot | Discord / internal |
 | **File Browser Quantum** | Self-hosted file browser | <{{ service_url("files") }}> |
 | **PrivateBin** | Encrypted paste sharing | <{{ service_url("privatebin") }}> |
-| **Wiki / Blog deployment** | Builds and serves the Zensical documentation sites | <{{ service_url("docs") }}> |
+| **Wiki** | Homelab documentation site | <{{ service_url("docs") }}> |
+| **Blog** | Blog site | <{{ service_url("blog") }}> |
 
 ## :material-image: Photos
 
