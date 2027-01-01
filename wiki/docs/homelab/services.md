@@ -93,8 +93,6 @@ The media-tools stack contains supporting metadata, artwork, inspection, and opt
 | **Wiki** | Homelab documentation site | <{{ service_url("docs") }}> |
 | **Blog** | Blog site | <{{ service_url("blog") }}> |
 
-The Discord Cleanup URL is proposed for its web UI. The current Compose file publishes port `8085` on the host; a Traefik route to the container's port `8080` and access control are still needed before the hostname will work.
-
 ## :material-image: Photos
 
 | Service | Purpose | Access |
