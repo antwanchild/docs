@@ -205,6 +205,7 @@ jobs:
       packages: write
     outputs:
       version: ${{ steps.version.outputs.version }}
+      image_label: ${{ steps.version.outputs.image_label }}
       build_tag: ${{ steps.version.outputs.build_tag }}
     steps:
       - name: Checkout repository
@@ -223,6 +224,7 @@ jobs:
         id: version
         env:
           RELEASE_VERSION: ${{ needs.plan-release.outputs.should_release == 'true' && needs.plan-release.outputs.tag || '' }}
+          TAG_PREFIX: ${{ inputs.tag_prefix }}
         run: |
           git fetch --tags --force
 
@@ -240,15 +242,17 @@ jobs:
           IMAGE_VERSION_YEAR_MONTH="$(echo "$IMAGE_VERSION" | cut -d. -f1-2)"
           IMAGE_VERSION_YEAR="$(echo "$IMAGE_VERSION" | cut -d. -f1)"
 
+          IMAGE_LABEL="${RELEASE_VERSION:-${TAG_PREFIX}${IMAGE_VERSION}}"
+
           {
             echo "version=${IMAGE_VERSION}"
-            echo "image_label=${RELEASE_VERSION:-$IMAGE_VERSION}"
+            echo "image_label=${IMAGE_LABEL}"
             echo "build_tag=sha-${GITHUB_SHA:0:7}"
             echo "year_month=${IMAGE_VERSION_YEAR_MONTH}"
             echo "year=${IMAGE_VERSION_YEAR}"
           } >> "$GITHUB_OUTPUT"
 
-          echo "Image version: ${IMAGE_VERSION}"
+          echo "Image version: ${IMAGE_LABEL}"
 
       - name: Generate Docker image metadata and tags
         id: meta
@@ -645,5 +649,5 @@ jobs:
           result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || 'success' }}
           sha: ${{ github.sha }}
           version: ${{ needs.version.result == 'success' && needs.version.outputs.should_release == 'true'
-            && needs.version.outputs.tag || needs.docker.outputs.version }}
+            && needs.version.outputs.tag || needs.docker.outputs.image_label }}
           details: ${{ steps.summary.outputs.details }}
