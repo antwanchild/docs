@@ -9,8 +9,5 @@ exclude = [
   "^file://",
   "%7B",
   "wiki.anthonychild.com",
-  "blog.anthonychild.com",
-  # Personal homelab launch URLs can return 404s to external CI.
-  # Check their availability separately; keep other 404s as errors.
-  '^https://(authentik|code|church|cutco|cleanup|watch|logs|ether|files|home|photos|notifiarr|plex|posters|bin|manager|movies|sabnzb|requests|series|starr|tautulli|cards|traefik|transcode)\.anthonychild\.com/?$'
+  "blog.anthonychild.com"
 ]
