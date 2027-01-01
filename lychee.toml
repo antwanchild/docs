@@ -9,5 +9,6 @@ exclude = [
   "^file://",
   "%7B",
   "wiki.anthonychild.com",
-  "blog.anthonychild.com"
+  "blog.anthonychild.com",
+  "^https://plex\\.anthonychild\\.com/?$"
 ]
