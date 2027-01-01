@@ -13,6 +13,14 @@ available in published Docker images.
 
 ## [Unreleased]
 
+## [wiki-2027.01.1] - 2027-01-01
+
+### Docs
+
+- Add homelab checklists for recovery, updates and rollback, and new services.
+- Add direct links for routed services in the homelab inventory.
+- Add the Discord Cleanup web UI link at `cleanup.anthonychild.com`.
+
 ## [wiki-2027.01] - 2027-01-01
 
 ### Docs
@@ -118,3 +126,5 @@ available in published Docker images.
 [wiki-2026.12]: https://github.com/antwanchild/docs/releases/tag/wiki-2026.12
 
 [wiki-2027.01]: https://github.com/antwanchild/docs/releases/tag/wiki-2027.01
+
+[wiki-2027.01.1]: https://github.com/antwanchild/docs/releases/tag/wiki-2027.01.1
