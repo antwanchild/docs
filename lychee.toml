@@ -12,5 +12,5 @@ exclude = [
   "blog.anthonychild.com",
   # Personal homelab launch URLs return 404s to external CI.
   # Check their availability separately; keep other 404s as errors.
-  '^https://(plex|photos|files)\.anthonychild\.com/?$'
+  '^https://(plex|photos|files|cleanup|ether)\.anthonychild\.com/?$'
 ]
