@@ -13,6 +13,12 @@ available in published Docker images.
 
 ## [Unreleased]
 
+## [wiki-2027.01] - 2027-01-01
+
+### Docs
+
+- Update the eight-stack inventory, operational commands, and static status claims to match the current homelab configuration.
+
 ## [wiki-2026.12] - 2026-12-31
 
 ### Changed
@@ -110,3 +116,5 @@ available in published Docker images.
 [wiki-2026.11.1]: https://github.com/antwanchild/docs/releases/tag/wiki-2026.11.1
 
 [wiki-2026.12]: https://github.com/antwanchild/docs/releases/tag/wiki-2026.12
+
+[wiki-2027.01]: https://github.com/antwanchild/docs/releases/tag/wiki-2027.01
