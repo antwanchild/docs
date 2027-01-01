@@ -12,7 +12,7 @@ edit_uri = "edit/main/wiki/docs/"
 nav = [
   { Home = "index.md" },
   { Dashboard = "dashboard/index.md" },
-  { Homelab = [{ Overview = "homelab/overview.md" }, { Services = "homelab/services.md" }, { Stacks = "homelab/stacks.md" }, { Networking = "homelab/networking.md" }, { "Plex Token Generator" = "plex-token.html" }] },
+  { Homelab = [{ Overview = "homelab/overview.md" }, { Services = "homelab/services.md" }, { Stacks = "homelab/stacks.md" }, { Networking = "homelab/networking.md" }, { "Backup and Restore" = "homelab/backup-and-restore.md" }, { "Updates and Rollback" = "homelab/updates-and-rollback.md" }, { "New Service Checklist" = "homelab/new-service-checklist.md" }, { "Plex Token Generator" = "plex-token.html" }] },
   { "Quick Reference" = [{ "Quick Commands" = "reference/quick-commands.md" }, { Cheatsheet = "reference/cheatsheet.md" }, { Snippets = "reference/snippets.md" }, { Troubleshooting = "reference/troubleshooting.md" }] },
   { "Notes & Tips" = [{ "General Notes" = "notes/general.md" }, { "Tech Tips" = "notes/tech-tips.md" }] },
   { "Projects & Planning" = [{ Projects = "projects/index.md" }, { "Discord Cleanup Bot" = "projects/discord_cleanup_bot.md" }, { Wishlist = "planning/wishlist.md" }] },
