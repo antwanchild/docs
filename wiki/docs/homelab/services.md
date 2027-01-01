@@ -13,7 +13,7 @@ A practical inventory of the homelab services grouped by the eight Compose stack
 
 | Service | Purpose | Access |
 | --- | --- | --- |
-| **Traefik** | Reverse proxy, routing, TLS, and middleware | Web dashboard / internal routing |
+| **Traefik** | Reverse proxy, routing, TLS, and middleware | <{{ service_url("traefik") }}> |
 | **Cloudflared** | Cloudflare Tunnel connector | Internal |
 | **Tailscale** | Private remote network access | Tailscale |
 | **Error Pages** | Friendly proxy error responses | Internal |
@@ -37,7 +37,7 @@ The monitoring stack provides dashboards, logs, analytics, update visibility, an
 | Service | Purpose | Access |
 | --- | --- | --- |
 | **Beszel** | Lightweight system/container monitoring | Web UI |
-| **Dockwatch** | Container image/update monitoring | Web UI / notifications |
+| **Dockwatch** | Container image/update monitoring | <{{ service_url("dockwatch") }}> |
 | **Dozzle** | Live Docker logs | <{{ service_url("dozzle") }}> |
 | **Homepage** | Homelab dashboard | <{{ service_url("homepage") }}> |
 | **Tautulli** | Plex analytics and history | <{{ service_url("tautulli") }}> |
@@ -72,9 +72,9 @@ The media-tools stack contains supporting metadata, artwork, inspection, and opt
 | --- | --- | --- |
 | **Kometa / PMM** | Plex metadata, collections, overlays, and automation | Scheduled/internal |
 | **MediaInfo** | Media inspection tooling | Internal |
-| **PPM** | Poster and artwork tooling | Web UI or scheduled, as configured |
+| **PPM** | Poster and artwork tooling | <{{ service_url("posterizarr") }}> |
 | **Quickstart-PMM** | Kometa/PMM setup and supporting workflow | Internal |
-| **TCM** | Title-card management tooling | Web UI or scheduled, as configured |
+| **TCM** | Title-card management tooling | <{{ service_url("titlecards") }}> |
 | **Unmanic** | Media transcoding and optimization | <{{ service_url("transcode") }}> |
 
 !!! note ":material-flask: Experimental and Supporting Services"

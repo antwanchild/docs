@@ -17,6 +17,7 @@ SERVICE_SUBDOMAINS = {
     "authentik": "authentik",
     "blog": "blog",
     "docs": "wiki",
+    "dockwatch": "watch",
     "dozzle": "logs",
     "files": "files",
     "homepage": "home",
