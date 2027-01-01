@@ -87,11 +87,13 @@ The media-tools stack contains supporting metadata, artwork, inspection, and opt
 | **Code Server** | Browser-based development environment | <{{ service_url("code-server") }}> |
 | **Coordinator** | Personal coordination/automation service | <{{ service_url("coordinator") }}> |
 | **Cutco Vault** | Cutco collection/catalog application | <{{ service_url("cutco") }}> |
-| **Discord Cleanup** | Scheduled Discord cleanup bot | Discord / internal |
+| **Discord Cleanup** | Scheduled Discord cleanup bot and web UI | <{{ service_url("discord-cleanup") }}> |
 | **File Browser Quantum** | Self-hosted file browser | <{{ service_url("files") }}> |
 | **PrivateBin** | Encrypted paste sharing | <{{ service_url("privatebin") }}> |
 | **Wiki** | Homelab documentation site | <{{ service_url("docs") }}> |
 | **Blog** | Blog site | <{{ service_url("blog") }}> |
+
+The Discord Cleanup URL is proposed for its web UI. The current Compose file publishes port `8085` on the host; a Traefik route to the container's port `8080` and access control are still needed before the hostname will work.
 
 ## :material-image: Photos
 

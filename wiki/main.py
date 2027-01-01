@@ -19,6 +19,7 @@ SERVICE_SUBDOMAINS = {
     "code-server": "code",
     "coordinator": "church",
     "cutco": "cutco",
+    "discord-cleanup": "cleanup",
     "docs": "wiki",
     "dockwatch": "watch",
     "dozzle": "logs",
