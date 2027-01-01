@@ -32,7 +32,7 @@ Your personal knowledge base for homelab infrastructure, configurations, and tec
 
 ## :material-star-outline: Quick Links
 
-- **[All Services](homelab/services.md)** - Complete inventory of all 28 containers
+- **[All Services](homelab/services.md)** - Service inventory organized by stack
 - **[Network Architecture](homelab/networking.md)** - How everything connects
 - **[Troubleshooting](reference/troubleshooting.md)** - Common issues and fixes
 

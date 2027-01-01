@@ -51,8 +51,8 @@ hide:
 
 -----
 
-!!! success "All Systems Operational"
-    Everything running smoothly! ✅
+!!! info "Check Live Status"
+    Use Homepage, Beszel, or Dockwatch to check current service and container health.
 
 !!! tip ":material-web: Pro Tip"
     Set this page as your browser homepage for instant access to your lab.

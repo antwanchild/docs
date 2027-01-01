@@ -275,41 +275,25 @@ environment:
 ### Update All Stacks
 
 ```bash
-#!/bin/bash
-# update-all.sh
-
-STACKS=("networking" "security" "monitoring" "media-download" "media-server" "utilities")
-
-for stack in "${STACKS[@]}"; do
-  echo "=== Updating $stack ==="
-  cd docker/$stack || exit
-  docker compose pull
-  docker compose up -d
-  cd ../..
-  echo ""
-done
-
-echo "✅ All stacks updated!"
+# Run from the homelab repository root. The existing updater discovers numbered stacks.
+./update-all.sh
 ```
 
-### Backup Script
+### Authentik Database Backup Script
+
+Set `BACKUP_DIR` to a writable location outside the repository before running this from the homelab root.
 
 ```bash
 #!/bin/bash
 # backup.sh
+set -euo pipefail
 
-BACKUP_DIR="/backups"
+BACKUP_DIR="${BACKUP_DIR:-/backups}"
 DATE=$(date +%Y%m%d)
 
-# Backup docker volumes
-docker run --rm \
-  -v authentik-data:/data \
-  -v $BACKUP_DIR:/backup \
-  alpine tar -czf /backup/authentik-$DATE.tar.gz /data
-
-# Backup Authentik database
-cd docker/security
-docker compose exec -T authentik-db pg_dump -U authentik > $BACKUP_DIR/authentik-db-$DATE.sql
+mkdir -p "$BACKUP_DIR"
+cd 2-security || exit 1
+docker compose exec -T postgresql sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$BACKUP_DIR/authentik-db-$DATE.sql"
 
 echo "✅ Backup completed: $DATE"
 ```
@@ -430,11 +414,11 @@ docker network inspect proxy --format '{{range .Containers}}{{.Name}}'
 
 ## :material-folder: Directory Structure
 
-### Standard Stack Layout
+### Numbered Stack Layout
 
 ```text
-docker/
-└── stack-name/
+homelab/
+└── 2-security/
     ├── docker-compose.yml
     ├── .env
     ├── service1/

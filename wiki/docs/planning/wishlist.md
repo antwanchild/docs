@@ -156,11 +156,8 @@
     "The best homelab is the one that grows with you — never stop tinkering!"  
     — Anthony Child
 
-!!! success ":material-progress-check: Progress Report"
-    Core infrastructure: 95% complete  
-    Automation: 85% complete  
-    Documentation: 90% complete  
-    Always improving! 🌟
+!!! info ":material-progress-check: Planning Status"
+    The active and planned lists above track current priorities. Completed work is recorded by year below them.
 
 -----
 

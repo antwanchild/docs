@@ -4,7 +4,7 @@ search:
 ---
 # :material-server: Services Inventory
 
-A practical inventory of the homelab services grouped by the six Compose stacks in `ubuntu_Desktop`.
+A practical inventory of the homelab services grouped by the eight Compose stacks in `ubuntu_Desktop`.
 
 !!! info ":material-source-branch: Source of Truth"
     Compose is authoritative for what is deployed. This page focuses on service purpose and access rather than volatile image versions, container counts, or a claim that every configured service is running at this exact moment.
@@ -57,13 +57,20 @@ The monitoring stack provides dashboards, logs, analytics, update visibility, an
 
 ## :material-plex: Media Server
 
-The media-server stack contains Plex plus supporting metadata, artwork, inspection, and optimization tools.
+The media-server stack contains Plex and Ether. Supporting media tools have their own stack.
 
 | Service / tool | Purpose | Access |
 | --- | --- | --- |
 | **Plex** | Media server | <{{ service_url("plex") }}> |
+| **Ether** | Media service | Internal / host port |
+
+## :material-image-multiple: Media Tools
+
+The media-tools stack contains supporting metadata, artwork, inspection, and optimization tools.
+
+| Service / tool | Purpose | Access |
+| --- | --- | --- |
 | **Kometa / PMM** | Plex metadata, collections, overlays, and automation | Scheduled/internal |
-| **ImageMaid** | Plex image cleanup | Scheduled/internal |
 | **MediaInfo** | Media inspection tooling | Internal |
 | **PPM** | Poster and artwork tooling | Web UI or scheduled, as configured |
 | **Quickstart-PMM** | Kometa/PMM setup and supporting workflow | Internal |
@@ -71,19 +78,25 @@ The media-server stack contains Plex plus supporting metadata, artwork, inspecti
 | **Unmanic** | Media transcoding and optimization | <{{ service_url("transcode") }}> |
 
 !!! note ":material-flask: Experimental and Supporting Services"
-    The Compose repository can contain supporting or experimental media fragments in addition to the primary services above. Check `5-media-server/` when you need the exact current set.
+    An ImageMaid Compose fragment exists in `7-media-tools/`, but the root Compose file does not currently include it. Check the Compose files when you need the exact active set.
 
 ## :material-tools: Utilities
 
 | Service | Purpose | Access |
 | --- | --- | --- |
+| **Code Server** | Browser-based development environment | Routed, with authentication |
 | **Coordinator** | Personal coordination/automation service | Internal or routed as configured |
 | **Cutco Vault** | Cutco collection/catalog application | Web UI |
 | **Discord Cleanup** | Scheduled Discord cleanup bot | Discord / internal |
 | **File Browser Quantum** | Self-hosted file browser | <{{ service_url("files") }}> |
-| **Immich** | Photo backup and management | <{{ service_url("immich") }}> |
 | **PrivateBin** | Encrypted paste sharing | <{{ service_url("privatebin") }}> |
 | **Wiki / Blog deployment** | Builds and serves the Zensical documentation sites | <{{ service_url("docs") }}> |
+
+## :material-image: Photos
+
+| Service | Purpose | Access |
+| --- | --- | --- |
+| **Immich** | Photo backup and management | <{{ service_url("immich") }}> |
 
 ## :material-lock-check: Access Patterns
 

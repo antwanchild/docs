@@ -19,9 +19,9 @@ hide:
     ./update-all.sh --sync-env
     ```
 
-    **Full update + docs:**
+    **Full update + wiki and blog:**
     ```bash
-    ./update-all.sh --sync-env --docs
+    ./update-all.sh --sync-env --all
     ```
 
 === "Docker"
@@ -43,16 +43,16 @@ hide:
 
     **Stack operations:**
     ```bash
-    cd docker/[stack-name]
+    cd 3-monitoring  # Replace with the numbered stack you want to manage
     docker compose restart
     docker compose up -d --force-recreate
     ```
 
 === "Cleanup"
-    **Safe cleanup:**
+    **Remove stopped containers and dangling images:**
     ```bash
     docker container prune -f
-    docker image prune -a -f
+    docker image prune
     ```
 
     **Nuclear option:**
@@ -86,13 +86,10 @@ hide:
     ```
 
 === "Traefik"
-    **Force cert renewal:**
+    **Check certificate errors:**
     ```bash
-    cd docker/1-networking
-    docker compose stop traefik
-    rm acme.json
-    touch acme.json && chmod 600 acme.json
-    docker compose up -d traefik
+    cd 1-networking
+    docker compose logs traefik
     ```
 
 === "Media"
@@ -103,7 +100,7 @@ hide:
 
     **Restart *arr apps:**
     ```bash
-    cd docker/4-media-download
+    cd 4-media-download
     docker compose restart sonarr radarr prowlarr
     ```
 
@@ -116,8 +113,8 @@ hide:
 
     **Authentik backup:**
     ```bash
-    cd docker/2-security
-    docker compose exec authentik-db pg_dump -U authentik > backup.sql
+    cd 2-security
+    docker compose exec -T postgresql sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backup.sql
     ```
 
 -----

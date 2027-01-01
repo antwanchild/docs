@@ -18,7 +18,7 @@ This is a single-server Ubuntu homelab built around Docker Compose, modular serv
 | **Domain** | anthonychild.com |
 | **Operating system** | Ubuntu |
 | **Platform** | Docker + Docker Compose |
-| **Stacks** | 6 modular stacks |
+| **Stacks** | 8 modular stacks |
 | **Ingress** | Traefik + Cloudflare Tunnel |
 | **Remote access** | Tailscale |
 | **Authentication** | Authentik SSO |
@@ -53,7 +53,7 @@ Homepage provides the central dashboard, while Beszel, Dockwatch, Dozzle, Tautul
 
 ### :material-tools: Personal Services
 
-The utilities stack also hosts projects and services such as Coordinator, Cutco Vault, Discord Cleanup, File Browser Quantum, Immich, PrivateBin, and this documentation.
+The utilities stack also hosts projects and services such as Coordinator, Cutco Vault, Discord Cleanup, File Browser Quantum, PrivateBin, Code Server, and this documentation. Immich has its own photos stack.
 
 ## :material-timeline: Evolution
 
@@ -64,7 +64,7 @@ The utilities stack also hosts projects and services such as Coordinator, Cutco 
 :   Traefik, Authentik, CrowdSec, Cloudflare Tunnel, Homepage, Kometa, and additional automation expanded the environment beyond a media server.
 
 **2026 · Ubuntu and documentation modernization**
-:   The current environment is organized as six numbered Docker Compose stacks on Ubuntu, with the wiki and blog migrated to Zensical and CI/CD increasingly focused on validation, security, and build traceability.
+:   The current environment is organized as numbered Docker Compose stacks on Ubuntu, with the wiki and blog migrated to Zensical and CI/CD increasingly focused on validation, security, and build traceability.
 
 ## :material-server: Technology Stack
 

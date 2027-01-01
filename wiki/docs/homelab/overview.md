@@ -4,7 +4,7 @@ search:
 ---
 # :material-home-analytics: Homelab Overview
 
-Single-server self-hosted infrastructure running on Ubuntu with Docker Compose and six modular stacks for straightforward management and updates.
+Single-server self-hosted infrastructure running on Ubuntu with Docker Compose and eight modular stacks for straightforward management and updates.
 
 !!! info ":material-source-branch: Source of Truth"
     The live Compose configuration in `ubuntu_Desktop` is the source of truth for deployed services. This page intentionally avoids hard-coded container totals so it does not drift as services are added or removed.
@@ -50,11 +50,19 @@ Media acquisition and request handling. The current stack includes Notifiarr, Pr
 
 ### :material-plex: 5 · Media Server
 
-Media serving, metadata, artwork, and optimization. The current configuration includes Plex, Kometa/PMM tooling, ImageMaid, MediaInfo, Poster/Title Card tooling, and Unmanic.
+Media serving. The current Compose stack includes Plex and Ether.
 
 ### :material-tools: 6 · Utilities
 
-Personal applications and supporting services. The current configuration includes Coordinator, Cutco Vault, Discord Cleanup, File Browser Quantum, Immich, PrivateBin, and the wiki/blog deployment services.
+Personal applications and supporting services. The current configuration includes Code Server, Coordinator, Cutco Vault, Discord Cleanup, File Browser Quantum, PrivateBin, and the wiki/blog deployment services.
+
+### :material-image-multiple: 7 · Media Tools
+
+Metadata, artwork, inspection, and optimization tools. The current Compose stack includes Kometa/PMM, MediaInfo, Poster/Title Card tooling, and Unmanic.
+
+### :material-image: 8 · Photos
+
+Photo backup and management with Immich.
 
 ## :material-file-tree: Repository Structure
 
@@ -65,7 +73,9 @@ ubuntu_Desktop/
 ├── 3-monitoring/
 ├── 4-media-download/
 ├── 5-media-server/
-└── 6-utilities/
+├── 6-utilities/
+├── 7-media-tools/
+└── 8-photos/
 ```
 
 Each stack has a root `docker-compose.yml` and service-specific Compose fragments, making individual services easier to maintain without turning the deployment into one giant Compose file.

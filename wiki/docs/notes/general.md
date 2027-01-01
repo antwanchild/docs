@@ -51,18 +51,19 @@ A catch-all for random thoughts, reminders, life hacks, and anything that doesnâ
 ./update-all.sh --sync-env
 
 # Complete update including docs
-./update-all.sh --sync-env --docs
+./update-all.sh --sync-env --all
 ```
 
 ### Documentation
 
 ```bash
-# Rebuild/restart the documentation services from the current utilities stack
+# Pull and refresh the documentation services from the current utilities stack
 cd 6-utilities
-docker compose restart
+docker compose pull wiki blog
+docker compose up -d wiki blog
 
-# View documentation stack logs
-docker compose logs -f
+# View documentation service logs
+docker compose logs -f wiki blog
 ```
 
 ### Docker Cleanup
@@ -216,7 +217,7 @@ docker compose restart plex
 
 1. Clear browser cookies for `.anthonychild.com`
 1. Try incognito/private mode
-1. Check Authentik logs: `docker logs authentik`
+1. Check Authentik logs: `docker logs authentik_server`
 
 ### Traefik / HTTPS Issue
 
